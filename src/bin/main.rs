@@ -78,21 +78,6 @@ async fn main(spawner: Spawner) {
 
     info!("Display init!");
 
-    let text_style = MonoTextStyleBuilder::new()
-        .font(&FONT_6X10)
-        .text_color(BinaryColor::On)
-        .build();
-
-    Text::with_baseline("Hello world!", Point::zero(), text_style, Baseline::Top)
-        .draw(&mut display)
-        .unwrap();
-
-    Text::with_baseline("Hello Rust!", Point::new(0, 16), text_style, Baseline::Top)
-        .draw(&mut display)
-        .unwrap();
-
-    display.flush().unwrap();
-
     let config = EmbeddedBackendConfig {
         flush_callback: Box::new(
             move |d: &mut Ssd1306<
@@ -108,6 +93,9 @@ async fn main(spawner: Spawner) {
 
     let backend = EmbeddedBackend::new(&mut display, config);
     let mut terminal = Terminal::new(backend).unwrap();
+
+    //Assert failed in unpack_load_app, bootloader_utility.c:777 (rom_index < 2)
+    //Issue happens when the ratatui crate gets loaded into the binary
     terminal.draw(draw).unwrap();
 
     loop {
